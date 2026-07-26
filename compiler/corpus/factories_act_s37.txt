@@ -1,0 +1,32 @@
+SOURCE: The Factories Act, 1948 (Act No. 63 of 1948), Section 37.
+Statute text is public domain (indiacode.nic.in).
+
+Section 37 — Explosive or inflammable dust, gas, etc.
+
+(1) Where in any factory any manufacturing process produces dust, gas, fume or
+vapour of such character and to such extent as to be likely to explode on
+ignition, all practicable measures shall be taken to prevent any such explosion
+by — (a) effective enclosure of the plant or machinery used in the process;
+(b) removal or prevention of the accumulation of such dust, gas, fume or
+vapour; (c) exclusion or effective enclosure of all possible sources of
+ignition.
+
+(4) No plant, tank or vessel which contains or has contained any explosive or
+inflammable substance shall be subjected to any welding, brazing, soldering or
+cutting operation which involves the application of heat unless adequate
+measures have first been taken to remove such substance and any fumes arising
+therefrom or to render such substance and fumes non-explosive or
+non-inflammable, and no such substance shall be allowed to enter such plant,
+tank or vessel after any such operation until the metal has cooled sufficiently
+to prevent any risk of igniting the substance.
+
+--------------------------------------------------------------------------
+ANNEX (plant SOP): numeric enforcement values adopted for Section 37(4) hot
+work ("welding, brazing, soldering or cutting"):
+  - Hot work is authorised only at 0% LEL (gas-free) per PESO Gas-Free Hot
+    Work certificate conditions.
+  - An active hot-work permit must be SUSPENDED if combustible gas (lel_pct)
+    reaches or exceeds 5% LEL in the work zone. [source: OISD-STD-105 practice]
+  - A rising combustible-gas trend heading toward the 5% LEL suspension line
+    warrants pre-emptive pause of hot work before the line is crossed.
+These limits apply while a hot-work permit is active in the zone.

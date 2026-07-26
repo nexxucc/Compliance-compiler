@@ -1,0 +1,26 @@
+SOURCE: Plant Work-Permit SOP (self-written; paraphrases the publicly
+documented structure of OISD-STD-105 "Work Permit System". OISD standard text
+itself is licence-restricted and is deliberately NOT reproduced here.)
+
+1. Permit types: cold work; hot work (any spark/flame/heat source, e.g.
+   welding, grinding, gas cutting); confined-space entry (vessels, boilers,
+   storage tanks, large-diameter piping); composite (simultaneous combinations).
+
+2. Gas testing: a competent person must test for hydrocarbon (lel_pct), oxygen
+   (o2_pct) and toxic gases (h2s_ppm, co_ppm) before a hot-work or
+   confined-space entry permit is issued, and results must be recorded on the
+   permit. Monitoring must continue while the permit is active.
+
+3. Simultaneous operations: hot work must not proceed adjacent to an occupied
+   confined space without composite-permit review by the issuing authority.
+   Conflicting simultaneous permits in the same or adjacent zones must be
+   flagged to the permit issuer.
+
+4. Suspension: an active permit must be suspended when any monitored gas
+   crosses its permissible limit, when a conflicting adjacent activity starts,
+   when ventilation or fire watch is interrupted, or when the atmosphere is
+   trending toward a limit such that it will cross before the next scheduled
+   re-test (within 30 minutes).
+
+5. Validity: a permit is valid for a maximum of 7 calendar days with shift-wise
+   revalidation; beyond expiry it must be re-issued, never extended silently.

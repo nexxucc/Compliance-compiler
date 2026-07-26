@@ -1,0 +1,298 @@
+{
+  "rules": [
+    {
+      "id": "C-O2-DEF-ENTRY",
+      "title": "Oxygen deficiency during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2), Annex — Oxygen (safe range 19.5%–23.5%)",
+      "severity": "critical",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "sensor",
+            "param": "o2_pct",
+            "op": "<",
+            "value": 19.5
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Order immediate evacuation of the confined space and suspend the entry permit until oxygen is restored above 19.5%.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.95,
+      "notes": "Annex defines the Section 36(2) permissible limit: below 19.5% O2 is oxygen deficiency. Annex scopes limits to an active confined-space entry permit in the zone."
+    },
+    {
+      "id": "C-O2-ENRICH-ENTRY",
+      "title": "Oxygen enrichment (fire risk) during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2), Annex — Oxygen (safe range 19.5%–23.5%)",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "sensor",
+            "param": "o2_pct",
+            "op": ">",
+            "value": 23.5
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Halt work in the confined space, eliminate ignition sources, and find and isolate the oxygen source before resuming entry.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.95,
+      "notes": "Above 23.5% O2 is enrichment (fire risk) per the annexed permissible limits adopted for Section 36(2)."
+    },
+    {
+      "id": "C-LEL-ENTRY",
+      "title": "Combustible gas at or above 10% LEL during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2), Annex — Combustible gas (entry prohibited at ≥10% LEL)",
+      "severity": "critical",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "sensor",
+            "param": "lel_pct",
+            "op": ">=",
+            "value": 10.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Evacuate the confined space immediately, revoke the entry permit, and re-ventilate until the gas test reads below 10% LEL.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.95,
+      "notes": "Annex (OISD-STD-105 prerequisite) prohibits entry at or above 10% LEL; encoded as a violation while an entry permit is active."
+    },
+    {
+      "id": "C-H2S-PEL-ENTRY",
+      "title": "Hydrogen sulphide above 10 ppm permissible exposure during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2), Annex — H2S (permissible exposure 10 ppm TLV-TWA)",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "sensor",
+            "param": "h2s_ppm",
+            "op": ">",
+            "value": 10.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Withdraw workers from the confined space and re-purge until H2S is at or below the 10 ppm permissible limit.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.9,
+      "notes": "10 ppm is stated as a TLV-TWA; this rule flags any instantaneous exceedance as a conservative proxy for the time-weighted limit, hence confidence < 1."
+    },
+    {
+      "id": "C-H2S-IDLH-ENTRY",
+      "title": "Hydrogen sulphide at IDLH level (100 ppm) — immediate evacuation",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2), Annex — H2S (100 ppm IDLH)",
+      "severity": "critical",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "sensor",
+            "param": "h2s_ppm",
+            "op": ">=",
+            "value": 100.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Trigger immediate evacuation of the confined space and adjacent area and initiate the emergency rescue procedure.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.95,
+      "notes": "Annex designates 100 ppm H2S as IDLH requiring immediate evacuation (IS 15200:2002)."
+    },
+    {
+      "id": "C-CO-LIMIT-ENTRY",
+      "title": "Carbon monoxide above 50 ppm maximum allowable during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2), Annex — CO (maximum allowable 50 ppm)",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "sensor",
+            "param": "co_ppm",
+            "op": ">",
+            "value": 50.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Remove personnel from the confined space and ventilate until carbon monoxide falls to 50 ppm or below.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.95,
+      "notes": "Annex (DGMS) sets 50 ppm CO as the maximum allowable level referenced by Section 36(2)."
+    },
+    {
+      "id": "C-O2-DEF-TREND",
+      "title": "Oxygen trending toward deficiency limit during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2) (duty to prevent ingress), Annex — Oxygen 19.5% lower limit",
+      "severity": "warning",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "trend",
+            "param": "o2_pct",
+            "trending_to": 19.5,
+            "within_min": 30.0,
+            "window_min": 10.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Alert the attendant that oxygen is falling toward 19.5% and prepare a controlled withdrawal before the limit is breached.",
+      "lead_time_target_min": 15.0,
+      "confidence": 0.7,
+      "notes": "Predictive early warning derived from the Section 36(2) duty to prevent ingress of dangerous atmospheres; threshold taken from the annex, prediction horizon is a monitoring choice."
+    },
+    {
+      "id": "C-LEL-TREND",
+      "title": "Combustible gas trending toward 10% LEL during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2) (duty to prevent ingress), Annex — 10% LEL entry limit",
+      "severity": "warning",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "trend",
+            "param": "lel_pct",
+            "trending_to": 10.0,
+            "within_min": 30.0,
+            "window_min": 10.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Warn the entry supervisor that combustible gas is rising toward 10% LEL and stage evacuation before entry conditions are lost.",
+      "lead_time_target_min": 15.0,
+      "confidence": 0.7,
+      "notes": "Predictive early warning; threshold from the annex, prediction horizon is a monitoring choice."
+    },
+    {
+      "id": "C-H2S-IDLH-TREND",
+      "title": "H2S trending toward 100 ppm IDLH during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2) (duty to prevent ingress), Annex — H2S 100 ppm IDLH",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "trend",
+            "param": "h2s_ppm",
+            "trending_to": 100.0,
+            "within_min": 30.0,
+            "window_min": 10.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Begin evacuating the confined space now; H2S is projected to reach the 100 ppm IDLH level within 30 minutes.",
+      "lead_time_target_min": 15.0,
+      "confidence": 0.7,
+      "notes": "Predictive early warning ahead of the IDLH evacuation rule; threshold from the annex, prediction horizon is a monitoring choice."
+    },
+    {
+      "id": "C-CO-TREND",
+      "title": "Carbon monoxide trending toward 50 ppm limit during confined-space entry",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 36(2) (duty to prevent ingress), Annex — CO 50 ppm maximum",
+      "severity": "warning",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "trend",
+            "param": "co_ppm",
+            "trending_to": 50.0,
+            "within_min": 30.0,
+            "window_min": 10.0
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Notify the entry supervisor that CO is rising toward the 50 ppm limit and increase ventilation or prepare withdrawal.",
+      "lead_time_target_min": 15.0,
+      "confidence": 0.7,
+      "notes": "Predictive early warning; threshold from the annex, prediction horizon is a monitoring choice. Sections 36(1) and 36A (egress provision, certificate/breathing apparatus, low-voltage and flame-proof lighting) impose duties with no sensor- or permit-checkable runtime condition in this vocabulary and are therefore not emitted as rules."
+    }
+  ]
+}

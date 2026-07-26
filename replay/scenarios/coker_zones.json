@@ -1,0 +1,12 @@
+{
+  "plant": "Coker Unit (synthetic demo plant — MRPL-style refinery scenario)",
+  "zones": [
+    {"id": "V-101", "name": "Vessel V-101 (confined space)", "adjacent": ["PIPE-A"],
+     "rect": [120, 80, 260, 200]},
+    {"id": "PIPE-A", "name": "Transfer line PIPE-A", "adjacent": ["V-101", "CTRL"],
+     "rect": [280, 80, 460, 160]},
+    {"id": "CTRL", "name": "Control room", "adjacent": ["PIPE-A"],
+     "rect": [480, 60, 600, 140]}
+  ],
+  "canvas": [640, 300]
+}

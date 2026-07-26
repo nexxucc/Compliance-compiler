@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prahari — Compliance Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1e22'/%3E%3Crect x='4' y='4' width='8' height='8' fill='none' stroke='%235b96c8' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --bg:#131619; --surface:#1a1e22; --surface2:#20252a;
+    --border:#2a3036; --border2:#3a424a;
+    --text:#dde3e8; --text2:#98a2ab; --text3:#69737c;
+    --accent:#5b96c8;
+    --red:#d95757; --orange:#d98a43; --yellow:#cfa93f; --green:#54a877;
+    --mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .mono{font-family:var(--mono)}
+
+  /* ---- shell ---- */
+  header.app{display:flex;align-items:baseline;gap:10px;height:44px;
+       padding:0 16px;border-bottom:1px solid var(--border);align-items:center}
+  header.app h1{font-size:14px;font-weight:650;margin:0;letter-spacing:.01em}
+  header.app .prod{color:var(--text3);font-size:12px}
+  .stats{margin-left:auto;display:flex;gap:20px;align-items:center}
+  .stat{display:flex;gap:6px;align-items:baseline;font-size:12px}
+  .stat .lbl{color:var(--text3);text-transform:uppercase;font-size:10px;letter-spacing:.08em}
+  .stat .val{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--text)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;
+       padding:10px;height:calc(100vh - 45px)}
+  .col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+
+  /* ---- panels ---- */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;
+         display:flex;flex-direction:column;min-height:0}
+  .panel>.ph{display:flex;align-items:baseline;gap:8px;padding:8px 12px;
+         border-bottom:1px solid var(--border);
+         font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+         color:var(--text3)}
+  .panel>.pb{padding:10px 12px;min-height:0}
+  .ph .count{font-family:var(--mono);color:var(--text2);letter-spacing:0}
+  .ph .right{margin-left:auto;color:var(--text3);letter-spacing:0;text-transform:none;
+         font-size:11px;font-weight:400}
+
+  /* ---- map ---- */
+  #map{flex:1;min-height:260px;background:#14181b;border-radius:0 0 6px 6px}
+  .leaflet-container{background:#14181b;font:inherit}
+  .zlabel{background:none;border:none;box-shadow:none;color:var(--text3);
+          font-family:var(--mono);font-size:11px}
+
+  /* ---- detection mode ---- */
+  .seg{display:flex;border:1px solid var(--border2);border-radius:4px;overflow:hidden;width:100%}
+  .seg button{flex:1;padding:6px 0;background:transparent;border:none;color:var(--text2)}
+  .seg button+button{border-left:1px solid var(--border2)}
+  .seg button.on{background:var(--surface2);color:var(--text);font-weight:600}
+  .seg button:hover:not(.on){color:var(--text)}
+
+  /* ---- readouts ---- */
+  .readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ro{background:var(--surface2);border:1px solid var(--border);border-radius:4px;
+      padding:7px 9px}
+  .ro .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;
+         font-weight:500;line-height:1.2}
+  .ro .u{font-size:11px;color:var(--text3);margin-left:2px}
+  .ro .l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;
+         margin-top:2px}
+  .ro.warn .v{color:var(--yellow)} .ro.bad .v{color:var(--red)}
+
+  /* ---- permits ---- */
+  .permit{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:12px}
+  .permit .dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+  .permit .id{font-family:var(--mono)}
+  .permit .zone{margin-left:auto;color:var(--text2);font-family:var(--mono)}
+  .none{color:var(--text3);font-size:12px}
+
+  /* ---- alert feed ---- */
+  #feed{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+        padding:10px 12px;min-height:100px}
+  #feed::-webkit-scrollbar{width:8px}
+  #feed::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+  .log{color:var(--text3);font-size:11px;font-family:var(--mono);padding:1px 0}
+  .alert{border:1px solid var(--border);border-left-width:3px;border-radius:4px;
+         background:var(--surface2);padding:8px 10px}
+  .alert.critical{border-left-color:var(--red)}
+  .alert.danger{border-left-color:var(--orange)}
+  .alert.warning{border-left-color:var(--yellow)}
+  .a-head{display:flex;gap:8px;align-items:baseline}
+  .sev{font-size:10px;font-weight:700;letter-spacing:.08em}
+  .alert.critical .sev{color:var(--red)} .alert.danger .sev{color:var(--orange)}
+  .alert.warning .sev{color:var(--yellow)}
+  .a-title{font-weight:600;font-size:12.5px}
+  .a-meta{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:2px}
+  .a-lead{display:inline-block;margin-top:4px;padding:1px 6px;border:1px solid var(--green);
+          border-radius:3px;color:var(--green);font-size:11px;
+          font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .a-cite{font-size:11.5px;color:var(--text2);margin-top:4px}
+  .a-cite b{color:var(--text);font-weight:600}
+  .a-why{font-size:11.5px;color:var(--text3);margin-top:2px}
+  .a-act{font-size:12px;margin-top:5px}
+  .a-act .k{color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.07em;
+            margin-right:6px}
+  .a-btns{display:flex;gap:6px;margin-top:7px}
+  .a-btns button{padding:3px 12px;border-radius:4px;border:1px solid var(--border2);
+                 background:transparent;font-size:12px;color:var(--text2)}
+  .a-btns button:hover{border-color:var(--accent);color:var(--text)}
+  .a-decided{margin-top:6px;font-size:11.5px;color:var(--text2)}
+  .a-decided .mono{color:var(--text3)}
+
+  /* ---- compile ---- */
+  textarea{width:100%;height:60px;background:var(--surface2);color:var(--text);
+     border:1px solid var(--border);border-radius:4px;padding:7px 9px;
+     font:12px/1.5 var(--mono);resize:vertical}
+  textarea::placeholder{color:var(--text3)}
+  #compileBtn{margin-top:7px;padding:5px 16px;border-radius:4px;
+     border:1px solid var(--border2);background:var(--surface2);font-size:12px}
+  #compileBtn:hover{border-color:var(--accent)}
+  #compileBtn:disabled{opacity:.5;cursor:default}
+  #compileOut{font-size:12px;margin-top:7px;max-height:110px;overflow-y:auto}
+  #compileOut .row{display:flex;gap:8px;padding:2px 0;align-items:baseline}
+  #compileOut .rid{font-family:var(--mono);color:var(--text)}
+  #compileOut .rcite{color:var(--text2)}
+  #compileOut .rconf{margin-left:auto;font-family:var(--mono);color:var(--text3)}
+  #compileOut .err{color:var(--red)}
+  #compileOut .held{color:var(--yellow)}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Prahari</h1><span class="prod">compliance monitor</span>
+  <div class="stats">
+    <span class="stat"><span class="lbl">rules</span><span class="val" id="statRules">–</span></span>
+    <span class="stat"><span class="lbl">decisions</span><span class="val" id="statDecisions">0</span></span>
+    <span class="stat"><span class="lbl">replay</span><span class="val" id="statClock">t+0</span></span>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <div class="panel" style="flex:1">
+      <div class="ph">Plant — coker unit<span class="right" id="feedSrc">source: replay</span></div>
+      <div id="map"></div>
+    </div>
+    <div class="panel">
+      <div class="ph">Compile regulation<span class="right" id="ruleSplit"></span></div>
+      <div class="pb">
+        <textarea id="clause" placeholder="Paste clause text with numeric limits…" spellcheck="false"></textarea>
+        <button id="compileBtn">Compile</button>
+        <div id="compileOut"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel">
+      <div class="ph">Detection mode</div>
+      <div class="pb">
+        <div class="seg" role="group" aria-label="Detection mode">
+          <button id="btnBase">Threshold only</button>
+          <button id="btnComp">Compiled rules</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">Atmosphere — V-101</div>
+      <div class="pb readouts">
+        <div class="ro" id="ro-h2s"><span class="v">–</span><span class="u">ppm</span><div class="l">H2S</div></div>
+        <div class="ro" id="ro-o2"><span class="v">–</span><span class="u">%</span><div class="l">O2</div></div>
+        <div class="ro" id="ro-lel"><span class="v">–</span><span class="u">%</span><div class="l">LEL</div></div>
+        <div class="ro" id="ro-co"><span class="v">–</span><span class="u">ppm</span><div class="l">CO</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">Permits<span class="count" id="permitCount"></span></div>
+      <div class="pb" id="permits"><div class="none">none active</div></div>
+    </div>
+    <div class="panel" style="flex:1">
+      <div class="ph">Alerts<span class="count" id="alertCount"></span></div>
+      <div id="feed"></div>
+    </div>
+  </div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/ui/app.js"></script>
+</body>
+</html>

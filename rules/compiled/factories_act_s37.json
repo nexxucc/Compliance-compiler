@@ -1,0 +1,92 @@
+{
+  "rules": [
+    {
+      "id": "C-S37-HOTWORK-GASFREE",
+      "title": "Hot work authorised only at 0% LEL (gas-free)",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 37(4), Annex (PESO Gas-Free Hot Work certificate condition: 0% LEL)",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "active",
+            "where": "same_zone"
+          },
+          {
+            "kind": "sensor",
+            "param": "lel_pct",
+            "op": ">",
+            "value": 0.0
+          }
+        ]
+      },
+      "action": "Halt hot work and re-verify the zone is gas-free (0% LEL) before allowing work to resume.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.9,
+      "notes": "Annex adopts 0% LEL as the gas-free authorisation condition for Section 37(4) hot work; any detectable combustible gas (lel_pct > 0) while a hot-work permit is active violates the certificate condition."
+    },
+    {
+      "id": "C-S37-HOTWORK-LEL5-SUSPEND",
+      "title": "Suspend hot-work permit at or above 5% LEL",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 37(4), Annex (OISD-STD-105 practice: suspend at >= 5% LEL)",
+      "severity": "critical",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "active",
+            "where": "same_zone"
+          },
+          {
+            "kind": "sensor",
+            "param": "lel_pct",
+            "op": ">=",
+            "value": 5.0
+          }
+        ]
+      },
+      "action": "Suspend the active hot-work permit immediately and evacuate hot-work personnel from the zone.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.95,
+      "notes": "Annex mandates suspension of an active hot-work permit when combustible gas reaches or exceeds 5% LEL in the work zone."
+    },
+    {
+      "id": "C-S37-HOTWORK-LEL5-TREND",
+      "title": "Pre-emptive pause of hot work on rising LEL trend toward 5%",
+      "source_doc": "The Factories Act, 1948",
+      "clause_ref": "Section 37(4), Annex (pre-emptive pause before 5% LEL suspension line)",
+      "severity": "warning",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "active",
+            "where": "same_zone"
+          },
+          {
+            "kind": "trend",
+            "param": "lel_pct",
+            "trending_to": 5.0,
+            "within_min": 30.0,
+            "window_min": 10.0
+          }
+        ]
+      },
+      "action": "Pause hot work pre-emptively and investigate the combustible-gas source before the 5% LEL suspension line is crossed.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.8,
+      "notes": "Annex calls for pre-emptive pause when combustible gas trends toward the 5% LEL suspension threshold; trend window and horizon use engine defaults since the annex specifies no minutes. Section 37(1) general duties and the 37(4) metal-cooling requirement are omitted as they carry no runtime-checkable sensor threshold."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <rect width="640" height="300" fill="#14181b"/>
+  <g stroke="#1c2126" stroke-width="1">
+    <path d="M0 50H640M0 100H640M0 150H640M0 200H640M0 250H640"/>
+    <path d="M50 0V300M100 0V300M150 0V300M200 0V300M250 0V300M300 0V300M350 0V300M400 0V300M450 0V300M500 0V300M550 0V300M600 0V300"/>
+  </g>
+  <!-- vessel V-101 -->
+  <g stroke="#333c44" stroke-width="2" fill="none">
+    <ellipse cx="190" cy="140" rx="58" ry="52"/>
+    <path d="M190 88v-18M175 200h30"/>
+  </g>
+  <!-- transfer line PIPE-A -->
+  <g stroke="#333c44" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M250 120h205"/>
+  </g>
+  <g stroke="#333c44" stroke-width="2" fill="none">
+    <path d="M300 108v24M360 108v24M420 108v24"/>
+  </g>
+  <!-- control room -->
+  <rect x="486" y="66" width="108" height="68" fill="none" stroke="#333c44" stroke-width="2"/>
+</svg>

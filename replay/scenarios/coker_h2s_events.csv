@@ -1,0 +1,4 @@
+t_min,event,permit_id,permit_type,zone,note
+0,permit_issued,CS-101,confined_space_entry,V-101,"gas-free test passed: LEL 0%, O2 20.9%, H2S 2 ppm; 2 workers entering"
+5,permit_issued,HW-204,hot_work,PIPE-A,welding on transfer line adjacent to V-101
+15,maintenance,,,PIPE-A,maintenance crew disturbs sour-service line upstream

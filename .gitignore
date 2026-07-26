@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+audit/
+rules/compiled/live_*.json
+rules/compiled/*.flagged.json
+# internal working notes — not part of the published project
+CONTEXT.md
+PLAN.md

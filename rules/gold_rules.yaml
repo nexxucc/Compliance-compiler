@@ -1,0 +1,135 @@
+# GOLD rule library — hand-authored ground truth for the Compliance Compiler.
+# Every rule is traceable to a public Indian regulation or standard (see
+# CONTEXT.md §5). The compiler's LLM output is validated against these.
+rules:
+  # ---- Oxygen (Factories Act §36: atmosphere within permissible limits) ----
+  - id: GOLD-O2-LOW
+    title: Oxygen deficiency in occupied confined space
+    source_doc: Factories Act 1948
+    clause_ref: Section 36(2)
+    severity: critical
+    condition:
+      kind: all
+      of:
+        - {kind: sensor, param: o2_pct, op: "<", value: 19.5}
+        - {kind: permit, permit_type: confined_space_entry, state: active, where: same_zone}
+    action: Suspend confined-space entry permit; evacuate the space; ventilate and re-test before re-entry.
+    notes: 19.5% floor per OISD/PESO practice giving numeric force to §36 "permissible limits".
+
+  - id: GOLD-O2-HIGH
+    title: Oxygen enrichment (fire/explosion risk) in confined space
+    source_doc: Factories Act 1948
+    clause_ref: Section 36(2)
+    severity: danger
+    condition:
+      kind: all
+      of:
+        - {kind: sensor, param: o2_pct, op: ">", value: 23.5}
+        - {kind: permit, permit_type: confined_space_entry, state: active, where: same_zone}
+    action: Suspend entry; locate oxygen source; do not permit any ignition source nearby.
+
+  # ---- Flammables / LEL ----
+  - id: GOLD-LEL-ENTRY
+    title: Combustible gas at or above 10% LEL bars entry
+    source_doc: OISD-STD-105 (structure, publicly documented)
+    clause_ref: Confined-space entry gas-test prerequisite
+    severity: critical
+    condition:
+      kind: all
+      of:
+        - {kind: sensor, param: lel_pct, op: ">=", value: 10}
+        - {kind: permit, permit_type: confined_space_entry, state: active, where: same_zone}
+    action: Suspend entry permit immediately; evacuate; gas-free and re-certify per competent person.
+
+  - id: GOLD-LEL-HOTWORK
+    title: Any combustible gas above 5% LEL bars hot work
+    source_doc: Factories Act 1948
+    clause_ref: Section 37(4)
+    severity: critical
+    condition:
+      kind: all
+      of:
+        - {kind: sensor, param: lel_pct, op: ">=", value: 5}
+        - {kind: permit, permit_type: hot_work, state: active, where: same_zone}
+    action: Suspend hot-work permit; extinguish/remove ignition sources; re-test to 0% LEL before resuming.
+    notes: PESO GFHW requires 0% LEL at issuance; 5% is the hard in-work suspension line.
+
+  - id: GOLD-LEL-HOTWORK-TREND
+    title: Combustible gas rising toward hot-work suspension threshold
+    source_doc: PESO Gas-Free Hot Work certificate conditions
+    clause_ref: GFHW validity — flammable vapour must remain at 0% LEL
+    severity: warning
+    lead_time_target_min: 10
+    condition:
+      kind: all
+      of:
+        - {kind: trend, param: lel_pct, trending_to: 5, within_min: 30}
+        - {kind: permit, permit_type: hot_work, state: active, where: same_zone}
+    action: Pre-emptively pause hot work; investigate vapour source before the 5% LEL line is reached.
+
+  # ---- H2S (IS 15200:2002) ----
+  - id: GOLD-H2S-TLV
+    title: H2S at or above 10 ppm TLV in occupied confined space
+    source_doc: IS 15200:2002
+    clause_ref: TLV-TWA 10 ppm
+    severity: critical
+    condition:
+      kind: all
+      of:
+        - {kind: sensor, param: h2s_ppm, op: ">=", value: 10}
+        - {kind: permit, permit_type: confined_space_entry, state: active, where: same_zone}
+    action: Suspend entry permit; workers exit or switch to SCBA; continuous monitoring until cleared.
+
+  - id: GOLD-H2S-IDLH
+    title: H2S at or above 100 ppm (IDLH) — evacuate
+    source_doc: IS 15200:2002
+    clause_ref: IDLH 100 ppm
+    severity: critical
+    condition: {kind: sensor, param: h2s_ppm, op: ">=", value: 100}
+    action: Evacuate the area immediately; emergency response; SCBA-only rescue.
+
+  # ---- The killer compound rule (CONTEXT §6) ----
+  - id: GOLD-COMPOUND-CSE-H2S-HOTWORK
+    title: H2S rising toward TLV during confined-space entry with adjacent hot work
+    source_doc: IS 15200:2002 + Factories Act 1948
+    clause_ref: IS 15200 TLV 10 ppm; Factories Act §36(2) & §37(4)
+    severity: critical
+    lead_time_target_min: 15
+    condition:
+      kind: all
+      of:
+        - {kind: permit, permit_type: confined_space_entry, state: active, where: same_zone}
+        - {kind: trend, param: h2s_ppm, trending_to: 10, within_min: 30}
+        - {kind: permit, permit_type: hot_work, state: active, where: adjacent}
+    action: Suspend BOTH permits; evacuate the confined space; isolate the disturbance source before H2S reaches 10 ppm.
+    notes: The compound condition no single sensor flags — the demo centrepiece.
+
+  # ---- CO / CO2 (DGMS) ----
+  - id: GOLD-CO-LIMIT
+    title: Carbon monoxide at or above 50 ppm
+    source_doc: DGMS permissible limits
+    clause_ref: CO maximum allowable 0.005% (50 ppm)
+    severity: danger
+    condition: {kind: sensor, param: co_ppm, op: ">=", value: 50}
+    action: Withdraw personnel from the zone; ventilate; identify combustion source.
+
+  - id: GOLD-CO2-PROXY
+    title: CO2 above 1% indicates oxygen displacement
+    source_doc: DGMS mines circular
+    clause_ref: CO2 maximum allowable 0.5% (action >1%)
+    severity: warning
+    condition: {kind: sensor, param: co2_pct, op: ">", value: 1.0}
+    action: Treat as oxygen-depletion warning; verify O2; increase ventilation.
+
+  # ---- Simultaneous-operations conflict (OISD-105 structure) ----
+  - id: GOLD-SIMOPS-CSE-HOTWORK
+    title: Hot work adjacent to an occupied confined space
+    source_doc: OISD-STD-105 (structure, publicly documented)
+    clause_ref: Conflicting simultaneous permits — composite permit control
+    severity: warning
+    condition:
+      kind: all
+      of:
+        - {kind: permit, permit_type: confined_space_entry, state: active, where: same_zone}
+        - {kind: permit, permit_type: hot_work, state: active, where: adjacent}
+    action: Flag simultaneous-operations conflict to the permit issuer; require composite-permit review.

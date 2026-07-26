@@ -1,0 +1,137 @@
+{
+  "rules": [
+    {
+      "id": "C-HOTWORK-ADJ-CONFINED",
+      "title": "Hot work adjacent to occupied confined space requires composite-permit review",
+      "source_doc": "Plant Work-Permit SOP",
+      "clause_ref": "Section 3 (first sentence)",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "active",
+            "where": "same_zone"
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "adjacent"
+          }
+        ]
+      },
+      "action": "Halt the hot work until the issuing authority completes a composite-permit review.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.85,
+      "notes": "Occupancy of the confined space is proxied by an active confined_space_entry permit in an adjacent zone; the SOP requires composite-permit review before hot work may proceed in this configuration."
+    },
+    {
+      "id": "C-CONFLICT-PERMITS-FLAG",
+      "title": "Conflicting simultaneous permits in same or adjacent zones must be flagged",
+      "source_doc": "Plant Work-Permit SOP",
+      "clause_ref": "Section 3 (second sentence)",
+      "severity": "warning",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "active",
+            "where": "same_zone"
+          },
+          {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "permit",
+                "permit_type": "confined_space_entry",
+                "state": "active",
+                "where": "same_zone"
+              },
+              {
+                "kind": "permit",
+                "permit_type": "confined_space_entry",
+                "state": "active",
+                "where": "adjacent"
+              }
+            ]
+          }
+        ]
+      },
+      "action": "Flag the conflicting simultaneous permits to the permit issuer for resolution.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.75,
+      "notes": "The SOP does not enumerate all conflicting combinations; hot work versus confined-space entry is the only conflict it names explicitly, so that pairing is encoded here."
+    },
+    {
+      "id": "C-SUSPEND-ON-ADJ-CONFLICT",
+      "title": "Suspend active confined-space entry permit when conflicting adjacent hot work starts",
+      "source_doc": "Plant Work-Permit SOP",
+      "clause_ref": "Section 4 (conflicting adjacent activity)",
+      "severity": "danger",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "active",
+            "where": "same_zone"
+          },
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "active",
+            "where": "adjacent"
+          }
+        ]
+      },
+      "action": "Suspend the confined-space entry permit until the conflicting adjacent hot work is stopped or a composite permit is issued.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.7,
+      "notes": "Section 4 requires suspension when a conflicting adjacent activity starts; the concrete conflict pairing encoded is the one the SOP names in Section 3. Other Section 4 triggers (gas crossing its permissible limit, atmosphere trending to a limit within 30 minutes, ventilation or fire-watch interruption) are NOT encoded because the SOP text provides no numeric gas limits and no ventilation/fire-watch signal exists in the rule vocabulary — emitting them would require inventing thresholds."
+    },
+    {
+      "id": "C-PERMIT-EXPIRED-REISSUE",
+      "title": "Expired permit must be re-issued, never silently extended",
+      "source_doc": "Plant Work-Permit SOP",
+      "clause_ref": "Section 5",
+      "severity": "warning",
+      "zone_scope": "*",
+      "condition": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "permit",
+            "permit_type": "hot_work",
+            "state": "expired",
+            "where": "same_zone"
+          },
+          {
+            "kind": "permit",
+            "permit_type": "confined_space_entry",
+            "state": "expired",
+            "where": "same_zone"
+          },
+          {
+            "kind": "permit",
+            "permit_type": "cold_work",
+            "state": "expired",
+            "where": "same_zone"
+          }
+        ]
+      },
+      "action": "Stop any work proceeding under the expired permit and require formal re-issuance before resuming.",
+      "lead_time_target_min": 0.0,
+      "confidence": 0.9,
+      "notes": "The 7-calendar-day maximum validity and shift-wise revalidation are assumed to be tracked by the permit system itself; this rule fires on the resulting expired state. Section 2 (pre-issuance gas testing and recording) is a procedural/documentation duty with no runtime-checkable condition in this vocabulary and is deliberately not encoded."
+    }
+  ]
+}

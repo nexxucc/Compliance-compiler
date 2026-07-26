@@ -1,0 +1,45 @@
+SOURCE: The Factories Act, 1948 (Act No. 63 of 1948), Sections 36 and 36A.
+Statute text is public domain (indiacode.nic.in).
+
+Section 36 — Precautions against dangerous fumes, gases, etc.
+
+(1) No person shall be required or allowed to enter any chamber, tank, vat,
+pit, pipe, flue or other confined space in any factory in which any gas, fume,
+vapour or dust is likely to be present to such an extent as to involve risk to
+persons being overcome thereby, unless it is provided with a manhole of
+adequate size or other effective means of egress.
+
+(2) No person shall be required or allowed to enter any confined space as is
+referred to in sub-section (1), until all practicable measures have been taken
+to remove any gas, fume, vapour or dust, which may be present so as to bring
+its level within the permissible limits and to prevent any ingress of such gas,
+fume, vapour or dust and unless —
+  (a) a certificate in writing has been given by a competent person, based on a
+      test carried out by himself that the space is reasonably free from
+      dangerous gas, fume, vapour or dust; or
+  (b) such person is wearing suitable breathing apparatus and a belt securely
+      attached to a rope the free end of which is held by a person outside the
+      confined space.
+
+Section 36A — Precautions regarding the use of portable electric light.
+
+In any factory — (a) no portable electric light or any other electric appliance
+of voltage exceeding twenty-four volts shall be permitted for use inside any
+chamber, tank, vat, pit, pipe, flue or other confined space unless adequate
+safety devices are provided; and (b) if any inflammable gas, fume or dust is
+likely to be present in such chamber, tank, vat, pit, pipe, flue or other
+confined space, no lamp or light other than that of flame-proof construction
+shall be permitted to be used therein.
+
+--------------------------------------------------------------------------
+ANNEX (plant SOP): numeric values of "permissible limits" referenced by
+Section 36(2), as adopted from national standards for continuous monitoring:
+  - Oxygen (o2_pct): safe range 19.5% to 23.5% by volume. Below 19.5% is
+    oxygen deficiency; above 23.5% is enrichment (fire risk).
+    [source: OISD/PESO gas-free practice]
+  - Combustible gas (lel_pct): entry prohibited at or above 10% LEL.
+    [source: OISD-STD-105 confined-space gas-test prerequisite]
+  - Hydrogen sulphide (h2s_ppm): permissible exposure 10 ppm (TLV-TWA);
+    100 ppm is IDLH requiring immediate evacuation. [source: IS 15200:2002]
+  - Carbon monoxide (co_ppm): maximum allowable 50 ppm. [source: DGMS]
+These limits apply while a confined-space entry permit is active in the zone.
